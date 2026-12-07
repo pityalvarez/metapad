@@ -8,6 +8,15 @@
 #ifndef METAPAD_DARK_THEME_H
 #define METAPAD_DARK_THEME_H
 
+/* Match metapad's legacy target before including Windows headers. */
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifdef _WIN32_WINNT
+#undef _WIN32_WINNT
+#endif
+#define _WIN32_WINNT 0x0400
+
 #include <windows.h>
 
 static COLORREF MetapadDarkThemeGetSysColor(int index)
@@ -80,8 +89,7 @@ static HBRUSH MetapadDarkThemeGetSysColorBrush(int index)
     return *cachedBrush;
 }
 
-/* Keep the original API calls available inside the wrappers above; replace
- * subsequent calls in metapad.c with the fixed dark-palette versions. */
+/* Replace subsequent system palette queries in metapad.c. */
 #define GetSysColor MetapadDarkThemeGetSysColor
 #define GetSysColorBrush MetapadDarkThemeGetSysColorBrush
 

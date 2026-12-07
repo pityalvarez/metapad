@@ -16,6 +16,12 @@ if errorlevel 1 (
     exit /b 1
 )
 
+where powershell.exe >nul 2>nul
+if errorlevel 1 (
+    echo ERROR: Windows PowerShell was not found; it is required to prepare the legacy source for GCC.
+    exit /b 1
+)
+
 for /f %%T in ('gcc -dumpmachine') do set TARGET=%%T
 echo MinGW target: %TARGET%
 if not "%TARGET%"=="i686-w64-mingw32" (
@@ -24,10 +30,13 @@ if not "%TARGET%"=="i686-w64-mingw32" (
     exit /b 1
 )
 
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0prepare-dark-build.ps1"
+if errorlevel 1 exit /b 1
+
 windres -DNO_RICH_EDIT metapad.rc -O coff -o metapad-res.o
 if errorlevel 1 exit /b 1
 
-gcc -include dark_theme.h -DNO_RICH_EDIT -DWIN32 -D_WINDOWS -O2 -mwindows metapad.c cencode.c cdecode.c metapad-res.o -o metapad-dark.exe -lcomctl32 -lcomdlg32 -ladvapi32 -lshell32 -lgdi32 -luser32
+gcc -include dark_theme.h -DNO_RICH_EDIT -DWIN32 -D_WINDOWS -O2 -mwindows metapad-dark.c cencode.c cdecode.c metapad-res.o -o metapad-dark.exe -lcomctl32 -lcomdlg32 -ladvapi32 -lshell32 -lgdi32 -luser32
 if errorlevel 1 exit /b 1
 
 echo.
